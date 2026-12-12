@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "dist",
   "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://tom-boxed-tips-quoted.trycloudflare.com/api/v1/:path*"
+    },
     {"source": "/(.*)", "destination": "/index.html"}
   ]
 }

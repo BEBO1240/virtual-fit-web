@@ -10,10 +10,31 @@ let activeController: AbortController | null = null;
 let resultObjectUrl: string | null = null;
 
 function apiUrl(path: string): string {
-  const configured = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
-  if (!configured) throw new Error('Try-on service is not configured. Set VITE_API_URL to the FastAPI backend URL.');
+  // Empty VITE_API_URL => same-origin "/api/v1/..." (Vercel rewrites forward it to the AI service, so no CORS).
+  const configured = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim();
   const base = configured.replace(/\/+$/, '').replace(/\/api\/v1(?:\/try-on)?$/i, '').replace(/\/api$/i, '');
   return `${base}/api/v1/${path.replace(/^\/+/, '')}`;
+}
+
+/** Finds an image inside a JSON reply (base64 / data URL / link) for services that answer in one call. */
+async function inlineImage(data: Record<string, unknown>): Promise<Blob | null> {
+  for (const key of ['image_base64', 'result_base64', 'image', 'result', 'output', 'result_image', 'generated_image']) {
+    const value = data[key];
+    if (typeof value !== 'string' || value.length < 100) continue;
+    if (value.startsWith('data:image')) return (await fetch(value)).blob();
+    if (/^[A-Za-z0-9+/=\s]+$/.test(value)) {
+      const bytes = Uint8Array.from(atob(value.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+      return new Blob([bytes], {type: 'image/png'});
+    }
+  }
+  for (const key of ['result_url', 'image_url', 'output_url', 'url']) {
+    const value = data[key];
+    if (typeof value === 'string' && /^(https?:\/\/|\/)/.test(value)) {
+      const response = await fetch(value);
+      if (response.ok && (response.headers.get('content-type') ?? '').startsWith('image/')) return response.blob();
+    }
+  }
+  return null;
 }
 
 function responseError(data: unknown, fallback: string): string {
@@ -96,6 +117,16 @@ export function setupTryOn(): void {
   let clothingFile: File | null = null;
   let clothingObjectUrl: string | null = null;
 
+  function showResult(blob: Blob, requestId: number): void {
+    if (!blob.size) throw new Error('The try-on service returned an empty image.');
+    if (requestId !== activeRequest) return;
+    resultObjectUrl = URL.createObjectURL(blob);
+    resultImage.src = resultObjectUrl;
+    resultWrap.hidden = false;
+    status.textContent = 'Your AI try-on is ready.';
+    button.textContent = 'Try another look';
+  }
+
   resultImage.addEventListener('error', () => {
     if (!resultImage.src.startsWith('blob:')) return;
     resultWrap.hidden = true;
@@ -156,10 +187,22 @@ export function setupTryOn(): void {
       const form = new FormData();
       form.append('person_image', person);
       form.append('clothing_image', clothingFile);
-      status.textContent = 'Sending images to the try-on service…';
-      const submitted = await requestJson(apiUrl('try-on'), {method: 'POST', body: form, signal: controller.signal});
+      status.textContent = 'The AI is generating your try-on… this can take a minute.';
+      const submitResponse = await fetch(apiUrl('try-on'), {method: 'POST', body: form, signal: controller.signal});
+      const submitType = (submitResponse.headers.get('content-type') ?? '').toLowerCase();
+      if (submitResponse.ok && submitType.startsWith('image/')) {
+        showResult(await submitResponse.blob(), requestId); // service answers with the finished picture
+        return;
+      }
+      const submitted = await readJson(submitResponse);
+      if (!submitResponse.ok) throw new Error(responseError(submitted, `Try-on request failed (HTTP ${submitResponse.status}).`));
+      const inline = await inlineImage(submitted);
+      if (inline) {
+        showResult(inline, requestId);
+        return;
+      }
       const jobId = submitted.job_id;
-      if (typeof jobId !== 'string' || !jobId.trim()) throw new Error('The try-on service did not return a valid job ID.');
+      if (typeof jobId !== 'string' || !jobId.trim()) throw new Error('The try-on service did not return an image or a job ID.');
       const statusUrl = apiUrl(`jobs/${encodeURIComponent(jobId)}`);
       while (Date.now() - startedAt < MAX_WAIT_MS) {
         await delay(POLL_INTERVAL_MS, controller.signal);
@@ -178,14 +221,7 @@ export function setupTryOn(): void {
           if (!(result.headers.get('content-type') ?? '').toLowerCase().startsWith('image/')) {
             throw new Error('The try-on service returned a result that is not an image.');
           }
-          const blob = await result.blob();
-          if (!blob.size) throw new Error('The try-on service returned an empty image.');
-          if (requestId !== activeRequest) return;
-          resultObjectUrl = URL.createObjectURL(blob);
-          resultImage.src = resultObjectUrl;
-          resultWrap.hidden = false;
-          status.textContent = 'Your AI try-on is ready.';
-          button.textContent = 'Try another look';
+          showResult(await result.blob(), requestId);
           return;
         }
         if (!['queued', 'pending', 'processing', 'running'].includes(String(state))) {
@@ -202,7 +238,7 @@ export function setupTryOn(): void {
         showNote(errorBox, 'Generation took longer than 15 minutes. Please check the AI service and retry.');
       } else if ((error as Error).name !== 'AbortError') {
         const message = (error as Error).name === 'TypeError'
-          ? 'Could not reach the try-on service. Check the backend URL, CORS settings, and your connection.'
+          ? 'Could not reach the try-on service. Check that the AI tunnel is running and the URL is up to date.'
           : (error as Error).message || 'Try-on failed. Please try again.';
         showNote(errorBox, message);
       }
