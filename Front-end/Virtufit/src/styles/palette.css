@@ -1,0 +1,31 @@
+/*
+  Colour palette
+
+  The four house swatches are the colours people can dress a garment in.
+  The same values live in src/data/palette.ts for the canvas drawing and the
+  swatch buttons, so change both files together.
+
+  Every other stylesheet uses these tokens instead of repeating hex codes.
+*/
+:root {
+  /* House swatches */
+  --swatch-burgundy: #790D16;
+  --swatch-warm-beige: #E5D3AF;
+  --swatch-ivory: #F5EFE1;
+  --swatch-soft-blue: #AEC4D4;
+
+  /* Darker shades of the swatches, used for hover states */
+  --swatch-burgundy-dark: #5E0910;
+  --swatch-soft-blue-dark: #9BB5C8;
+
+  /* Neutrals */
+  --sand: #D8C29B;
+  --cocoa: #2A1B17;
+  --cocoa-soft: #5C4B44;
+  --white: #FFFFFF;
+
+  /* Bare RGB values, for translucent colours: rgb(var(--cocoa-rgb) / 0.14) */
+  --cocoa-rgb: 42 27 23;
+  --espresso-rgb: 29 20 19;
+  --black-rgb: 0 0 0;
+}

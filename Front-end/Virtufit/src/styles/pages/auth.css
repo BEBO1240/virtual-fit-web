@@ -1,0 +1,88 @@
+/* Log in / sign up page */
+
+.auth-wrap {
+  max-width: 440px;
+  margin: 24px auto 32px;
+}
+
+.auth-card {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.segmented-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.segmented-btn {
+  min-height: 38px;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-couture), color 160ms var(--ease-couture);
+}
+
+.segmented-btn.active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-chip);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.form-message {
+  font-size: 0.875rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  display: none;
+}
+
+.form-message.visible {
+  display: block;
+}
+
+.form-message.error {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}

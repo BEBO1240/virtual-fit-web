@@ -1,0 +1,6 @@
+{
+  "name": "VirtuFit",
+  "description": "Quiet luxury 2D virtual try-on atelier for layering tailored silhouettes, fabrics, and saved wardrobe looks.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+# The parent repository's Python template ignores every directory named lib/.
+# Keep this application's source helpers in Git so Vercel can build them.
+!src/lib/
+!src/lib/**

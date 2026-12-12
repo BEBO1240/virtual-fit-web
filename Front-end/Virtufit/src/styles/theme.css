@@ -1,0 +1,48 @@
+/*
+  Theme
+
+  Role-based tokens (background, accent, text...) that the components use.
+  The actual colours come from palette.css.
+*/
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: var(--swatch-ivory);
+  --surface: var(--swatch-warm-beige);
+  --card: var(--white);
+  --border: var(--sand);
+
+  /* Accent */
+  --accent: var(--swatch-burgundy);
+  --accent-hover: var(--swatch-burgundy-dark);
+  --accent-text: var(--swatch-burgundy);
+  --accent-soft: var(--swatch-soft-blue);
+  --accent-soft-hover: var(--swatch-soft-blue-dark);
+  --on-accent: var(--swatch-ivory);
+
+  /* Text */
+  --text: var(--cocoa);
+  --muted: var(--cocoa-soft);
+
+  /* Translucent colours */
+  --badge-bg: rgb(var(--espresso-rgb) / 0.74);
+  --scrim: rgb(var(--espresso-rgb) / 0.56);
+  --swatch-outline: rgb(var(--cocoa-rgb) / 0.25);
+  --swatch-outline-faint: rgb(var(--cocoa-rgb) / 0.18);
+
+  /* Shadows */
+  --shadow-soft: 0 10px 30px rgb(var(--cocoa-rgb) / 0.06);
+  --shadow-chip: 0 2px 6px rgb(var(--cocoa-rgb) / 0.14);
+  --shadow-divider: 0 0 8px rgb(var(--black-rgb) / 0.4);
+  --shadow-handle: 0 4px 12px rgb(var(--black-rgb) / 0.3);
+  --shadow-switch-knob: 0 1px 3px rgb(var(--black-rgb) / 0.25);
+  --shadow-toast: 0 12px 28px rgb(var(--black-rgb) / 0.25);
+
+  /* Shape, motion and type */
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --ease-couture: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}

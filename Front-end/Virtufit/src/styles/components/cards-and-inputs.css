@@ -1,0 +1,25 @@
+/* Cards and form inputs */
+
+.card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.input-field {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 0.9375rem;
+  transition: border-color 160ms var(--ease-couture), background-color 160ms var(--ease-couture);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--accent);
+}

@@ -1,0 +1,29 @@
+/* Order matters here: later files can override earlier ones. */
+
+/* Foundations */
+@import './palette.css';
+@import './theme.css';
+@import './base.css';
+
+/* Shared components */
+@import './components/buttons.css';
+@import './components/cards-and-inputs.css';
+
+/* Layout */
+@import './layout/offline-banner.css';
+@import './layout/header.css';
+@import './layout/main-shell.css';
+
+/* Pages */
+@import './pages/home.css';
+@import './components/page-header.css';
+@import './pages/auth.css';
+@import './pages/studio/layout.css';
+@import './pages/studio/stage.css';
+@import './pages/studio/controls.css';
+@import './pages/catalog.css';
+@import './pages/mobile-upload.css';
+
+/* Footer and overlays come last */
+@import './layout/footer.css';
+@import './components/toast-and-modal.css';
